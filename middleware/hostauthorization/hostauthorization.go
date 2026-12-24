@@ -61,6 +61,7 @@ func parseAllowedHosts(hosts []string) parsedHosts {
 		}
 		if !isIP {
 			validateHostLength(h)
+			validateHostSyntax(entry, h)
 		}
 
 		if isWildcard {
@@ -87,6 +88,17 @@ func validateHostLength(host string) {
 			panic(fmt.Sprintf("hostauthorization: host %q has label %q exceeding RFC 1035 limit of %d characters (%d chars)",
 				host, label, maxLabelLength, len(label)))
 		}
+	}
+}
+
+// validateHostSyntax panics on a name parseNormalizedAuthority refuses in every request.
+func validateHostSyntax(entry, host string) {
+	switch {
+	case isValidHostSyntax(host):
+	case strings.IndexByte(host, '*') >= 0:
+		panic(invalidEntry(entry, `"*" is only supported as the "*." prefix of a domain name`))
+	default:
+		panic(invalidEntry(entry, "not a valid hostname, use letters, digits, hyphens and dots"))
 	}
 }
 

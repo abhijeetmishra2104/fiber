@@ -76,6 +76,20 @@ func Test_ConfigPanics(t *testing.T) {
 		{name: "non-numeric port", fn: entry("allowed.com:http"), msg: `hostauthorization: invalid host allowed.com:http: invalid port "http"`},
 		{name: "url", fn: entry("https://myapp.com"), msg: "hostauthorization: invalid host https://myapp.com: write host[:port], not a URL"},
 		{name: "url with port", fn: entry("http://localhost:3000")},
+		{
+			name: "lone wildcard", fn: entry("*"),
+			msg: `hostauthorization: invalid host *: "*" is only supported as the "*." prefix of a domain name`,
+		},
+		{name: "wildcard inside a name", fn: entry("api.*.com")},
+		{name: "wildcard without a dot", fn: entry("*example.com")},
+		{
+			name: "underscore", fn: entry("my_service:3000"),
+			msg: "hostauthorization: invalid host my_service:3000: not a valid hostname, use letters, digits, hyphens and dots",
+		},
+		{name: "wildcard of a name with an underscore", fn: entry("*.my_app.com")},
+		{name: "empty label", fn: entry("a..b")},
+		{name: "leading hyphen", fn: entry("-bad.com")},
+		{name: "path", fn: entry("example.com/api")},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()

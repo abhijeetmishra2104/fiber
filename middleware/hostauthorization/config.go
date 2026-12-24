@@ -46,7 +46,8 @@ type Config struct {
 	// address ("[::ffff:10.0.0.5]" admits "10.0.0.5"). An entry no request could
 	// match panics: a URL, a "%", a port that is not numeric, brackets around
 	// anything but an IPv6 address, another colon that is not part of an IPv6
-	// address, or a "*." entry holding an IP address.
+	// address, a "*." entry holding an IP address, a "*" anywhere but in a leading
+	// "*.", or a name that is not a valid hostname ("my_service", "a..b").
 	//
 	// Required if AllowedHostsFunc is nil.
 	AllowedHosts []string
